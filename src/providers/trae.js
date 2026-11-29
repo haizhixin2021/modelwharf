@@ -217,7 +217,7 @@ module.exports = {
     return {
       models: models.map(m => ({
         upstream: m.upstream,
-        publicName: m.upstream,
+        // 不指定 publicName → upsertCatalogRow 统一加 trae- 前缀
         free: !!m.free,
         multiplier: m.multiplier,
         tags: m.tags,

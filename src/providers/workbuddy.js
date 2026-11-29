@@ -172,7 +172,7 @@ module.exports = {
       const ctxSizes = raw ? [raw.maxInputTokens, raw.maxAllowedSize].map(Number).filter(n => n > 0) : [];
       models.push({
         upstream: id,
-        publicName: id.toLowerCase(),
+        publicName: `workbuddy-${id.toLowerCase()}`,
         free,
         multiplier: free ? 0 : rate,
         ctx: ctxSizes.length ? Math.min(...ctxSizes) : null,
