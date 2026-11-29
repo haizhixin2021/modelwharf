@@ -15,11 +15,18 @@ const accounts = require('./accounts');
  */
 function upsertCatalogRow(plugin, account, m, { disableNew = false } = {}) {
   const upstream = m.upstream || m;
-  // 逆向平台 public_name 统一强制为 `${plugin.id}-${upstream}`（忽略插件指定的 publicName，避免 upstream 自身恰好以 plugin.id- 开头导致漏加）
-  // 官方 API 平台尊重插件选择，publicName || upstream
-  const publicName = plugin.accessMode === 'reverse'
-    ? `${plugin.id}-${upstream}`
-    : (m.publicName || upstream);
+  // 命名策略：
+  //   - 插件显式指定 publicName → 尊重插件（qoder 等自己有漂亮命名）
+  //   - 未指定 && 逆向平台 → upsertCatalogRow 帮忙加 `${plugin.id}-${upstream}`
+  //   - 未指定 && 官方平台 → upstream
+  let publicName;
+  if (m.publicName != null) {
+    publicName = m.publicName;
+  } else if (plugin.accessMode === 'reverse') {
+    publicName = `${plugin.id}-${upstream}`;
+  } else {
+    publicName = upstream;
+  }
   let row = db.prepare('SELECT * FROM models WHERE provider_id=? AND upstream_model=?').get(plugin.id, upstream);
   if (!row) row = db.prepare('SELECT * FROM models WHERE provider_id=? AND public_name=?').get(plugin.id, publicName);
   let created = false;

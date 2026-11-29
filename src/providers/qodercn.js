@@ -35,12 +35,12 @@ module.exports = {
   // 只扫国内版（复用 qoder 的扫描实现，只扫自己那一个区域）
   discoverLocal(regionFilter) { return base.scanLocal(regionFilter || 'cn'); },
 
-  async listModels(account) { return asCn(account, (a) => base.listModels(a)); },
-  async listOnlineModels(account) { return asCn(account, (a) => base.listOnlineModels(a)); },
-  async checkAccount(account) { return asCn(account, (a) => base.checkAccount(a)); },
-  async checkin(account) { return asCn(account, (a) => base.checkin(a)); },
+  async listModels(account) { return asCn(account, (a) => base.listModels.call(this, a)); },
+  async listOnlineModels(account) { return asCn(account, (a) => base.listOnlineModels.call(this, a)); },
+  async checkAccount(account) { return asCn(account, (a) => base.checkAccount.call(this, a)); },
+  async checkin(account) { return asCn(account, (a) => base.checkin.call(this, a)); },
   async *chat(opts) {
-    yield* base.chat({ ...opts, account: { ...opts.account, regionOverride: 'cn' } });
+    yield* base.chat.call(this, { ...opts, account: { ...opts.account, regionOverride: 'cn' } });
   },
   async importLocal(opts = {}) {
     const found = this.discoverLocal();

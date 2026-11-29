@@ -358,15 +358,12 @@ module.exports = {
   },
 
   /**
-   * 展示名 → 对外模型名。
-   * 不加平台前缀：Qoder 目录里的 Qwen/GLM/Kimi/DeepSeek 与 trae、workbuddy、qwenwork
-   * 是同一批模型族，名字对齐后「统一模型」页才能按同名把它们聚合成一个入口。
-   * 平台归属由 models.provider_id 区分（重名不冲突，唯一约束是 provider_id+public_name）。
-   * 例外：Qoder 自有档位（auto 智能路由等）没有对应模型族，保留 qoder- 前缀以免名字过泛。
+   * 展示名 → 对外模型名。统一加 `${this.id}-` 前缀区分平台归属。
+   * qoder.js 作为基类被 qoder / qodercn 共用，this.id 会分别返回对应 provider_id。
    */
   _publicNameFor(display) {
     const flat = display.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
-    return GENERIC_NAMES.has(flat) ? `qoder-${flat}` : flat;
+    return `${this.id}-${flat}`;
   },
 
   async listModels(account) {
@@ -413,7 +410,9 @@ module.exports = {
       if (m.max_input_tokens) tags.push(`${Math.round(m.max_input_tokens / 1000)}k`);
       models.push({
         upstream: key,
-        publicName: displayByKey[key] ? this._publicNameFor(displayByKey[key]) : key.toLowerCase(),
+        // key 在静态映射里？用漂亮 displayName。否则用上游给的 display_name，再 fallback 到 key。
+        // 统一走 _publicNameFor 保证都带 provider_id- 前缀。
+        publicName: this._publicNameFor(displayByKey[key] || m.display_name || key),
         free: rate === 0,
         multiplier: rate ?? 1,
         ctx: m.max_input_tokens || null,
