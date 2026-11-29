@@ -62,14 +62,14 @@ module.exports = {
   // 只扫国际版（auth.domain 为 workbuddy.ai / codebuddy.ai 的登录态）
   discoverLocal() { return base.scanLocal('intl'); },
 
-  async listModels(account) { return uniqueNames(await asIntl(account, (a) => base.listModels(a))); },
-  async listOnlineModels(account) { return uniqueNames(await asIntl(account, (a) => base.listOnlineModels(a))); },
-  async fetchConfigCatalog(account) { return uniqueNames(await asIntl(account, (a) => base.fetchConfigCatalog(a))); },
-  async checkAccount(account) { return asIntl(account, (a) => base.checkAccount(a)); },
+  async listModels(account) { return uniqueNames(await asIntl(account, (a) => base.listModels.call(this, a))); },
+  async listOnlineModels(account) { return uniqueNames(await asIntl(account, (a) => base.listOnlineModels.call(this, a))); },
+  async fetchConfigCatalog(account) { return uniqueNames(await asIntl(account, (a) => base.fetchConfigCatalog.call(this, a))); },
+  async checkAccount(account) { return asIntl(account, (a) => base.checkAccount.call(this, a)); },
   // 国际版账单接口 401（见文件头）——不暴露 checkin，core 视为「平台不支持签到」直接跳过
   checkin: undefined,
   async *chat(opts) {
-    yield* base.chat({ ...opts, account: { ...opts.account, regionOverride: 'intl' } });
+    yield* base.chat.call(this, { ...opts, account: { ...opts.account, regionOverride: 'intl' } });
   },
   async startOAuth() { return base.startOAuth('intl'); },
   async pollOAuth(state) { return base.pollOAuth(state, 'intl'); },
