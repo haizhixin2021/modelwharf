@@ -166,7 +166,22 @@ function reportFailure(accountId, err) {
     logger.warn(`account #${accountId}(${acct.provider_id}/${acct.name}) aborted by client, keeping status`);
     return;
   }
-  if (status === 401 || status === 403 || err?.accountStatus === 'invalid') {
+  // 插件可以用 err.accountStatus 覆盖默认分类（例如 403 + accountStatus:'cooling' 表示区域阻断不是 token 失效）
+  if (err?.accountStatus) {
+    if (err.accountStatus === 'invalid') {
+      db.prepare('UPDATE accounts SET status=?, status_message=? WHERE id=?').run('invalid', `auth failed (${status})`, accountId);
+      logger.warn(`account #${accountId}(${acct.provider_id}/${acct.name}) marked invalid: ${status}`);
+      return;
+    }
+    if (err.accountStatus === 'cooling') {
+      const ms = Math.min(10 * 60 * 1000, 30 * 1000 * Math.pow(2, (acct._failStreak = (acct._failStreak || 0) + 1) - 1));
+      cooldown.set(accountId, Date.now() + ms);
+      db.prepare('UPDATE accounts SET status=?, status_message=? WHERE id=?').run('cooling', err.message || 'upstream error', accountId);
+      logger.warn(`account #${accountId}(${acct.provider_id}/${acct.name}) cooling down (plugin-forced) ${Math.round(ms / 1000)}s: ${err.message}`);
+      return;
+    }
+  }
+  if (status === 401 || status === 403) {
     db.prepare('UPDATE accounts SET status=?, status_message=? WHERE id=?').run('invalid', `auth failed (${status})`, accountId);
     logger.warn(`account #${accountId}(${acct.provider_id}/${acct.name}) marked invalid: ${status}`);
   } else if (isRequestError(err)) {

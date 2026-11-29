@@ -129,7 +129,7 @@ async function renderPlatforms(m) {
 // ---------- dashboard ----------
 const VENDOR_GROUPS = [
   // qodercn 紧跟 qoder、workbuddyintl 紧跟 workbuddy：同一个客户端的国内/国际版，放一起才好对照
-  { name: '逆向平台（账号池）', ids: ['trae', 'workbuddy', 'workbuddyintl', 'qoder', 'qodercn', 'qwen', 'qwenwork'] },
+  { name: '逆向平台（账号池）', ids: ['trae', 'workbuddy', 'workbuddyintl', 'qoder', 'qodercn', 'qwen', 'qwenwork', 'cline'] },
   { name: '国际官方 API', ids: ['openai', 'anthropic', 'gemini', 'xai', 'openrouter', 'mistral', 'groq', 'together', 'perplexity', 'cerebras', 'github-copilot'] },
   { name: '国内官方 API', ids: ['dashscope', 'zhipu', 'moonshot', 'minimax', 'doubao', 'hunyuan', 'baichuan', 'stepfun', 'siliconflow', 'internvl', 'modelscope'] },
   { name: '本地 / 自定义', ids: ['ollama', 'openai-compat'] },
