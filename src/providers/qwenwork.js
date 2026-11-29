@@ -257,6 +257,7 @@ module.exports = {
   id: 'qwenwork',
   label: '千问办公 (QwenWork)',
   homepage: 'https://qwenwork.cn',
+  accessMode: 'reverse',
   importLocal: true,
   credFields: [
     { name: 'token', label: 'Access Token（JWT，客户端登录态或授权获取）', required: true, secret: true, placeholder: 'eyJhbGci...' },

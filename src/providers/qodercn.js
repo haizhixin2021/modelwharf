@@ -23,6 +23,7 @@ module.exports = {
   id: 'qodercn',
   label: REGIONS.cn.display,
   homepage: REGIONS.cn.homepage,
+  accessMode: 'reverse',
   region: 'cn',
   credFields: [
     { name: 'pat', label: 'PAT（客户端 设置 → 集成/Integrations 创建）', secret: true, placeholder: 'pt-...' },

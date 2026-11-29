@@ -15,7 +15,11 @@ const accounts = require('./accounts');
  */
 function upsertCatalogRow(plugin, account, m, { disableNew = false } = {}) {
   const upstream = m.upstream || m;
-  const publicName = m.publicName || upstream;
+  // 逆向平台 public_name 统一强制为 `${plugin.id}-${upstream}`（忽略插件指定的 publicName，避免 upstream 自身恰好以 plugin.id- 开头导致漏加）
+  // 官方 API 平台尊重插件选择，publicName || upstream
+  const publicName = plugin.accessMode === 'reverse'
+    ? `${plugin.id}-${upstream}`
+    : (m.publicName || upstream);
   let row = db.prepare('SELECT * FROM models WHERE provider_id=? AND upstream_model=?').get(plugin.id, upstream);
   if (!row) row = db.prepare('SELECT * FROM models WHERE provider_id=? AND public_name=?').get(plugin.id, publicName);
   let created = false;
@@ -28,6 +32,10 @@ function upsertCatalogRow(plugin, account, m, { disableNew = false } = {}) {
       tagList.join(',') || (m.online ? 'online' : ''), m.note || null);
     row = db.prepare('SELECT * FROM models WHERE id=?').get(r.lastInsertRowid);
     created = true;
+  } else if (row.public_name !== publicName) {
+    // 已存在行但 public_name 落后（比如之前未加前缀），同步修正
+    db.prepare('UPDATE models SET public_name=? WHERE id=?').run(publicName, row.id);
+    row.public_name = publicName;
   }
   let linked = 0;
   if (account) {
@@ -182,7 +190,8 @@ function listModels({ providerId, search, enabled, tag, accountId } = {}) {
  * Strategy: pick by priority + round robin among accounts bound to that model.
  */
 function route(publicModel) {
-  const m = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').get(publicModel);
+  let m = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').get(publicModel);
+  if (!m) m = db.prepare('SELECT * FROM models WHERE upstream_model=? AND enabled=1').get(publicModel);
   if (!m) return null;
   const account = accounts.pickAccount(m.provider_id, { modelId: m.id });
   if (!account) return { model: m, account: null };
@@ -205,6 +214,7 @@ function splitAlias(name) {
 /**
  * API key 白名单匹配：允许基础模型名时，同时允许它的 `模型@账号` 别名
  * （反向不成立：白名单写死别名时不能用基础名绕过账号限制）。
+ * 兼容逆向平台 public_name 带 provider_id- 前缀的场景：白名单里写旧名（不带前缀）也要能匹配新名。
  */
 function modelAllowedByList(publicName, allowed) {
   if (!allowed || allowed === '*') return true;
@@ -212,14 +222,19 @@ function modelAllowedByList(publicName, allowed) {
   const list = String(allowed).split(',').map(s => s.trim()).filter(Boolean);
   if (list.includes(clean)) return true;
   const parsed = splitAlias(clean);
-  return !!(parsed && list.includes(parsed.base));
+  if (parsed && list.includes(parsed.base)) return true;
+  // 兼容：clean 是带前缀的新名（如 workbuddy-deepseek-v4-pro），list 里写的是旧名（deepseek-v4-pro）
+  const dashIdx = clean.indexOf('-');
+  if (dashIdx > 0 && list.includes(clean.slice(dashIdx + 1))) return true;
+  return false;
 }
 
 /** All (model, account) hits for a `model@alias` pair; empty when the alias doesn't serve it. */
 function findModelByAlias(baseName, alias, providerHint) {
   const wanted = String(alias || '').toLowerCase();
   if (!wanted) return [];
-  const rows = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').all(baseName);
+  let rows = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').all(baseName);
+  if (!rows.length) rows = db.prepare('SELECT * FROM models WHERE upstream_model=? AND enabled=1').all(baseName);
   const hits = [];
   for (const row of rows) {
     if (providerHint && row.provider_id !== providerHint) continue;

@@ -48,6 +48,7 @@ module.exports = {
   id: 'workbuddyintl',
   label: 'WorkBuddy International（国际版）',
   homepage: 'https://www.workbuddy.ai',
+  accessMode: 'reverse',
   region: 'intl',
   oauthPrefix: 'wbi',
   credFields: [

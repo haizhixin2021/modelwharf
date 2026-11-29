@@ -337,6 +337,7 @@ module.exports = {
   id: 'qoder',
   label: REGIONS.intl.display,
   homepage: REGIONS.intl.homepage,
+  accessMode: 'reverse',
   importLocal: true,
   region: 'intl',
   credFields: [

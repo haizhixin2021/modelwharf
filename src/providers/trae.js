@@ -148,6 +148,7 @@ module.exports = {
   id: 'trae',
   label: 'Trae (字节)',
   homepage: 'https://www.trae.cn',
+  accessMode: 'reverse',
   importLocal: true,
   credFields: [
     { name: 'token', label: 'Access Token (Cloud-IDE-JWT)', required: true, secret: true, placeholder: 'eyJhbGci…' },

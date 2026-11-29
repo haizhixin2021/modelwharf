@@ -34,7 +34,8 @@ class UpstreamError extends Error {
  */
 function resolveModel(publicName, { forceAccount, forceModel } = {}) {
   if (forceModel) return forceModel;
-  const rows = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').all(publicName);
+  let rows = db.prepare('SELECT * FROM models WHERE public_name=? AND enabled=1').all(publicName);
+  if (!rows.length) rows = db.prepare('SELECT * FROM models WHERE upstream_model=? AND enabled=1').all(publicName);
   if (!rows.length) return null;
   if (forceAccount) {
     const bound = rows.find(r => r.provider_id === forceAccount.provider_id

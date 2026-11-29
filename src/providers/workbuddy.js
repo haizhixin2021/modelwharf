@@ -121,6 +121,7 @@ module.exports = {
   id: 'workbuddy',
   label: 'WorkBuddy / CodeBuddy (腾讯)',
   homepage: 'https://www.workbuddy.cn',
+  accessMode: 'reverse',
   region: 'cn',
   oauthPrefix: 'wb',
   importLocal: true,

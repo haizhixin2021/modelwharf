@@ -172,6 +172,7 @@ module.exports = {
   id: 'cline',
   label: 'Cline',
   homepage: 'https://cline.bot',
+  accessMode: 'reverse',
   credFields: [
     { name: 'accessToken', label: 'Access Token (Bearer workos:<jwt>)', required: true, secret: true, placeholder: 'workos:eyJ...' },
     { name: 'refreshToken', label: 'Refresh Token（可选，自动续期）', secret: true },
